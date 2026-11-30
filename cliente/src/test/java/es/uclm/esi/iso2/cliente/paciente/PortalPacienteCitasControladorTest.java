@@ -1,109 +1,84 @@
 package es.uclm.esi.iso2.cliente.paciente;
 
-import es.uclm.esi.iso2.cliente.paciente.PortalPacienteCitasControlador;
-import es.uclm.sescam.contratos.agendas.TramoHorarioDTO;
-import es.uclm.sescam.contratos.citacion.CitaDTO;
-import es.uclm.sescam.contratos.citacion.IGestorCitasPacienteService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
+import es.uclm.sescam.contratos.catalogo.ICatalogoPruebasService;
+import es.uclm.sescam.contratos.catalogo.TipoPruebaDTO;
+import es.uclm.sescam.contratos.citacion.INotificacionesService;
+import es.uclm.sescam.contratos.citacion.NotificacionDTO;
+import es.uclm.sescam.contratos.historial.HistorialPruebaDTO;
+import es.uclm.sescam.contratos.historial.IHistorialPruebasService;
+import es.uclm.sescam.contratos.portal.EncuestaSatisfaccionDTO;
+import es.uclm.sescam.contratos.portal.IComunicacionPacienteService;
+import es.uclm.sescam.contratos.portal.IncidenciaPacienteDTO;
+import es.uclm.sescam.contratos.prescripciones.IPrescripcionSeguimientoService;
+import es.uclm.sescam.contratos.prescripciones.PrescripcionSeguimientoDTO;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class PortalPacienteCitasControladorTest {
+class PortalPacienteServiciosControladorTest {
 
-    private List<CitaDTO> citasSimuladas;
-    private PortalPacienteCitasControlador controlador;
-
-    @BeforeEach
-    void setUp() {
-        citasSimuladas = new ArrayList<>();
-        CitaDTO c1 = new CitaDTO("CIT-1", "PAC-01", "MED-01", "RX-TORAX",
-                LocalDate.of(2026, 12, 10), "09:00-09:15", "PROGRAMADA", null, LocalDateTime.now());
-        citasSimuladas.add(c1);
-
-        IGestorCitasPacienteService stubServicio = new IGestorCitasPacienteService() {
-            @Override
-            public List<CitaDTO> consultarMisCitas(String pacienteId, String filtroEstado, String tokenSSO) {
-                if (filtroEstado == null) return new ArrayList<>(citasSimuladas);
-                return citasSimuladas.stream().filter(c -> filtroEstado.equalsIgnoreCase(c.getEstado())).toList();
+    @Test
+    void delegaEnTodosLosServiciosDelPortalPaciente() {
+        INotificacionesService notif = new INotificacionesService() {
+            @Override public NotificacionDTO enviarNotificacion(String p, String t, String ti, String m, String r) { return new NotificacionDTO(); }
+            @Override public List<NotificacionDTO> listarNotificacionesPaciente(String p) {
+                return List.of(new NotificacionDTO("NOT-1", p, "CITA", "Aviso", "Mensaje", "CIT-1", false, LocalDateTime.now()));
             }
-
-            @Override
-            public CitaDTO consultarDetalleCitaPropia(String pacienteId, String citaId, String tokenSSO) {
-                return citasSimuladas.stream().filter(c -> c.getCitaId().equals(citaId)).findFirst().orElseThrow();
-            }
-
-            @Override
-            public List<TramoHorarioDTO> consultarHuecosDisponiblesCambio(String medicoId, LocalDate fecha, String tokenSSO) {
-                return List.of(new TramoHorarioDTO(LocalTime.of(10, 0), LocalTime.of(10, 15), true, null));
-            }
-
-            @Override
-            public CitaDTO reprogramarCitaPropia(String pacienteId, String citaId, LocalDate nuevaFecha, String nuevaFranja, String tokenSSO) {
-                CitaDTO cita = consultarDetalleCitaPropia(pacienteId, citaId, tokenSSO);
-                cita.setFecha(nuevaFecha);
-                cita.setFranjaHoraria(nuevaFranja);
-                cita.setEstado("REPROGRAMADA");
-                return cita;
-            }
-
-            @Override
-            public CitaDTO cancelarCitaPropia(String pacienteId, String citaId, String motivo, String tokenSSO) {
-                CitaDTO cita = consultarDetalleCitaPropia(pacienteId, citaId, tokenSSO);
-                cita.setEstado("CANCELADA");
-                cita.setMotivoCancelacion(motivo);
-                return cita;
+            @Override public NotificacionDTO marcarComoLeida(String id, String p) {
+                return new NotificacionDTO(id, p, "CITA", "Aviso", "Mensaje", "CIT-1", true, LocalDateTime.now());
             }
         };
+        IHistorialPruebasService hist = new IHistorialPruebasService() {
+            @Override public List<HistorialPruebaDTO> consultarHistorial(String p) {
+                return List.of(new HistorialPruebaDTO("REG-1", p, "MED-1", "RX", LocalDateTime.now(), "", false));
+            }
+            @Override public List<HistorialPruebaDTO> consultarHistorialPorTipo(String p, String t) { return consultarHistorial(p); }
+            @Override public List<HistorialPruebaDTO> consultarHistorialPorFechas(String p, LocalDate d, LocalDate h) { return consultarHistorial(p); }
+            @Override public HistorialPruebaDTO consultarDetallePrueba(String r, String p) { return new HistorialPruebaDTO(); }
+        };
+        IComunicacionPacienteService com = new IComunicacionPacienteService() {
+            @Override public IncidenciaPacienteDTO registrarIncidencia(String p, String r, String c, String d) {
+                return new IncidenciaPacienteDTO("INC-1", p, r, c, d, "ABIERTA", LocalDateTime.now());
+            }
+            @Override public List<IncidenciaPacienteDTO> listarMisIncidencias(String p) { return List.of(); }
+            @Override public EncuestaSatisfaccionDTO responderEncuesta(String p, String c, int g, int a, String com) {
+                return new EncuestaSatisfaccionDTO("ENC-1", p, c, g, a, com, LocalDateTime.now());
+            }
+            @Override public List<EncuestaSatisfaccionDTO> listarMisEncuestas(String p) { return List.of(); }
+        };
+        IPrescripcionSeguimientoService seg = new IPrescripcionSeguimientoService() {
+            @Override public PrescripcionSeguimientoDTO prescribirSeguimiento(String p, String m, String c, int per, int rev, LocalDate f, String ind) { return new PrescripcionSeguimientoDTO(); }
+            @Override public PrescripcionSeguimientoDTO consultarSeguimiento(String id) { return new PrescripcionSeguimientoDTO(); }
+            @Override public List<PrescripcionSeguimientoDTO> listarSeguimientosPaciente(String p) { return List.of(new PrescripcionSeguimientoDTO()); }
+            @Override public PrescripcionSeguimientoDTO cancelarSeguimiento(String id, String m) { return new PrescripcionSeguimientoDTO(); }
+        };
+        ICatalogoPruebasService cat = new ICatalogoPruebasService() {
+            @Override public List<TipoPruebaDTO> listarCatalogoPruebas() {
+                return List.of(new TipoPruebaDTO("RX-1", "Torax", "RX", "Sala 1", 15, "", false, false, "", true));
+            }
+            @Override public TipoPruebaDTO consultarDetallePrueba(String c) { return listarCatalogoPruebas().get(0); }
+            @Override public List<TipoPruebaDTO> filtrarPorModalidad(String m) { return listarCatalogoPruebas(); }
+        };
 
-        controlador = new PortalPacienteCitasControlador(stubServicio, "PAC-01", "token-sso-pac01-PACIENTE-1234");
-    }
+        PortalPacienteServiciosControlador ctrl = new PortalPacienteServiciosControlador(notif, hist, com, seg, cat, "PAC-01");
 
-    @Test
-    @DisplayName("Validación de parámetros del constructor del controlador")
-    void validarConstructorControlador() {
-        assertThrows(IllegalArgumentException.class, () -> new PortalPacienteCitasControlador(null, "PAC-01", "tok"));
-        assertThrows(IllegalArgumentException.class, () -> new PortalPacienteCitasControlador(
-                new IGestorCitasPacienteService() {
-                    @Override public List<CitaDTO> consultarMisCitas(String p, String f, String t) { return List.of(); }
-                    @Override public CitaDTO consultarDetalleCitaPropia(String p, String c, String t) { return null; }
-                    @Override public List<TramoHorarioDTO> consultarHuecosDisponiblesCambio(String m, LocalDate f, String t) { return List.of(); }
-                    @Override public CitaDTO reprogramarCitaPropia(String p, String c, LocalDate nf, String nfr, String t) { return null; }
-                    @Override public CitaDTO cancelarCitaPropia(String p, String c, String m, String t) { return null; }
-                }, " ", "tok"));
-        assertThrows(IllegalArgumentException.class, () -> new PortalPacienteCitasControlador(
-                new IGestorCitasPacienteService() {
-                    @Override public List<CitaDTO> consultarMisCitas(String p, String f, String t) { return List.of(); }
-                    @Override public CitaDTO consultarDetalleCitaPropia(String p, String c, String t) { return null; }
-                    @Override public List<TramoHorarioDTO> consultarHuecosDisponiblesCambio(String m, LocalDate f, String t) { return List.of(); }
-                    @Override public CitaDTO reprogramarCitaPropia(String p, String c, LocalDate nf, String nfr, String t) { return null; }
-                    @Override public CitaDTO cancelarCitaPropia(String p, String c, String m, String t) { return null; }
-                }, "PAC-01", ""));
-    }
-
-    @Test
-    @DisplayName("Operaciones del portal del paciente funcionan y formatean salida")
-    void operacionesControladorPaciente() {
-        assertEquals(1, controlador.obtenerTodasMisCitas().size());
-        assertEquals(1, controlador.obtenerMisCitasPorEstado("PROGRAMADA").size());
-        assertEquals("CIT-1", controlador.verDetalleCita("CIT-1").getCitaId());
-        assertEquals(1, controlador.buscarHuecosParaCambio("MED-01", LocalDate.of(2026, 12, 11)).size());
-        assertTrue(controlador.formatearResumenCitas().contains("CIT-1"));
-
-        CitaDTO rep = controlador.solicitarReprogramacion("CIT-1", LocalDate.of(2026, 12, 12), "11:00-11:15");
-        assertEquals("REPROGRAMADA", rep.getEstado());
-
-        CitaDTO canc = controlador.solicitarCancelacion("CIT-1", "Ya no puedo asistir");
-        assertEquals("CANCELADA", canc.getEstado());
-
-        citasSimuladas.clear();
-        assertEquals("No tienes citas radiológicas registradas actualmente.", controlador.formatearResumenCitas());
+        assertEquals(1, ctrl.consultarNotificaciones().size());
+        assertTrue(ctrl.marcarNotificacionLeida("NOT-1").isLeida());
+        assertEquals(1, ctrl.consultarHistorialCompleto().size());
+        assertEquals(1, ctrl.filtrarHistorialPorTipo("RX").size());
+        assertEquals(1, ctrl.filtrarHistorialPorFechas(LocalDate.now().minusDays(1), LocalDate.now()).size());
+        assertEquals("INC-1", ctrl.comunicarIncidencia("CIT-1", "CITA", "Retraso").getIncidenciaId());
+        assertTrue(ctrl.consultarMisIncidencias().isEmpty());
+        assertEquals("ENC-1", ctrl.enviarEncuestaSatisfaccion("CIT-1", 5, 5, "Genial").getEncuestaId());
+        assertEquals(1, ctrl.consultarMisSeguimientos().size());
+        assertEquals(1, ctrl.consultarCatalogoActivo().size());
+        assertThrows(IllegalArgumentException.class, () ->
+                new PortalPacienteServiciosControlador(null, hist, com, seg, cat, "PAC-01"));
+        assertThrows(IllegalArgumentException.class, () ->
+                new PortalPacienteServiciosControlador(notif, hist, com, seg, cat, " "));
     }
 }
