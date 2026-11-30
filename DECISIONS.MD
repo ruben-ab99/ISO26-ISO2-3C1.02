@@ -437,3 +437,22 @@ Los informes de analítica calculan medias, porcentajes y tiempos de espera a pa
 ### 🚀 Motivo y Consecuencias
 - **Motivo:** Da resultados deterministas y comparables entre informes y permite fijar en los tests valores exactos con un reloj controlado.
 - **Consecuencias:** Un informe puede mostrar ceros cuando faltan datos, por lo que debe leerse junto a sus contadores (`totalTramos`, `revisionesVencidas`, etc.). Cualquier cambio de criterio exige actualizar este ADR y los tests asociados.
+
+
+---
+
+#### 📌 ADR-023: Interfaz gráfica de escritorio en JavaFX 21 para el módulo cliente
+* **Fecha:** 30/11/2026
+* **Iteración:** ItN
+* **Origen / Trazabilidad:** Issue #<num_issue> · Módulo `cliente`
+* **Estado:** Aprobado
+##### 🎯 Contexto y Problema
+El módulo `cliente` requiere una interfaz gráfica ejecutable que permita operar los flujos de Paciente, Médico, Admisión y Administrador sobre los controladores desacoplados, sin acoplar `cliente` con `servidor` (CU-29) y sin romper la ejecución *headless* de pruebas en GitHub Actions.
+##### 💡 Decisión Tomada
+Adoptar **JavaFX 21** (`org.openjfx:javafx-controls` y `javafx-maven-plugin`) en `cliente/pom.xml` con punto de entrada `es.uclm.esi.iso2.cliente.ui.SescamJavaFxApp`, excluyendo el paquete visual `**/ui/**` de la métrica de cobertura de JaCoCo para centrar la verificación automática en los controladores.
+##### 🔄 Alternativas Valoradas
+1. Interfaz exclusivamente por consola (`Scanner`).
+2. Java Swing (`javax.swing`).
+##### 🚀 Motivo y Consecuencias
+* **Motivo:** Proporciona una interfaz de escritorio moderna con pestañas por perfil conectada directamente a los contratos e interfaces del sistema.
+* **Consecuencias:** Añade la dependencia de OpenJFX 21 al módulo `cliente` y permite arrancar la aplicación con `mvn -pl cliente javafx:run`.
