@@ -153,7 +153,7 @@ Añadir una reserva de contingencia del 15% en horas sobre el desarrollo funcion
 Un equipo de 6 personas trabajando sobre la misma base de código requiere reglas claras para evitar conflictos de integración y cambios no auditados.
 
 ### 💡 Decisión Tomada
-Adoptar el flujo **Git Flow**: ramas estables `main` y `develop`, y ramas temporales `<issue>-cu<xx>-<descripcion>-<modulo>-v<version>`. Se prohiben los commits directos a `main` y `develop`. Se requiere Pull Request (PR) obligatorio con validación de CI y aprobación por revisión de un compañero.
+Adoptar el flujo **Git Flow**: ramas estables `main` y `develop`, y ramas temporales `<issue>-cu<xx>-<descripcion>-<modulo>-v<version>`. Se prohíben los commits directos a `main` y `develop`. Se requiere Pull Request (PR) obligatorio con validación de CI y aprobación por revisión de un compañero.
 
 ### 🔄 Alternativas Valoradas
 1. Commit directo a la rama `main` (Trunk-Based Development sin revisión).
@@ -223,7 +223,7 @@ Evitar discrepancias entre entornos de desarrollo locales (Windows/Linux/Mac) y 
 
 ### 💡 Decisión Tomada
 Fijar **Java 21 LTS** como versión estándar del compilador y runtime en el POM padre y en los workflows de CI (`maven.yml`), utilizando Maven 3.x, JUnit 5 para pruebas unitarias y Visual Paradigm para el modelado UML/SysML.
-Integración de JaCoCo (0.8.12) y maven-site-plugin en el ciclo de construcción para la auditoría automática de una cobertura minima de 75%.
+Integración de JaCoCo (0.8.12) y `maven-site-plugin` en el ciclo de construcción para la auditoría automática de una cobertura mínima de 75%.
 
 ### 🔄 Alternativas Valoradas
 1. Utilizar versiones tempranas o no-LTS de Java (ej. Java 25).
@@ -233,19 +233,14 @@ Integración de JaCoCo (0.8.12) y maven-site-plugin en el ciclo de construcción
 - **Motivo:** Java 21 LTS garantiza estabilidad, compatibilidad a largo plazo y soporte completo en las GitHub Actions.
 - **Consecuencias:** Construcciones reproducibles y sin errores de versión entre desarrolladores.
 
-
 ---
 
 ## 📌 ADR-011: Baja lógica (Soft Delete) para el ciclo de vida de pacientes (CU-12)
 
 - **Fecha:** 16/11/2026
-
 - **Iteración:** It3
-
 - **Origen / Trazabilidad:** Issue CU-12 · Wiki Casos de Uso · Plan de Calidad (CU-26)
-
 - **Estado:** Aprobado
-
 
 ### 🎯 Contexto y Problema
 En el caso de uso CU-12 (Gestionar pacientes) es necesario permitir la baja de pacientes en el sistema, pero un paciente puede tener asociados estudios radiológicos (DICOM), citas o informes médicos previos que no deben quedar huérfanos.
@@ -255,27 +250,20 @@ Implementar una baja lógica (*Soft Delete*) mediante el atributo booleano `acti
 
 ### 🔄 Alternativas Valoradas
 1. Borrado físico del registro (`remove` en memoria o base de datos).
-
 2. Permitir eliminar pacientes únicamente si no tienen historial previo, bloqueando la baja en caso contrario.
 
 ### 🚀 Motivo y Consecuencias
 - **Motivo:** Garantiza la integridad referencial y la trazabilidad clínica exigidas por el atributo de fiabilidad (CU-26) sin perder el histórico radiológico del SESCAM.
-
 - **Consecuencias:** Se evita la pérdida accidental de datos clínicos y duplicados de DNI activos, a costa de tener que filtrar el estado `activo` en las operaciones de alta y modificación.
-
 
 ---
 
 ## 📌 ADR-012: Inyección de dependencias por constructor para aislamiento en pruebas unitarias
 
 - **Fecha:** 16/11/2026
-
 - **Iteración:** It3
-
 - **Origen / Trazabilidad:** Issue CU-12 · ADR-002 · Plan de Calidad (CU-29)
-
 - **Estado:** Aprobado
-
 
 ### 🎯 Contexto y Problema
 Los servicios de negocio desarrollados a partir de la Iteración 3 (como `GestorPacientesServiceImpl`) dependen transversalmente del control de acceso y roles (`IGestorRolesService`) implementado en iteraciones anteriores.
@@ -285,13 +273,11 @@ Inyectar las interfaces de servicios colaboradores (`IGestorRolesService`) a tra
 
 ### 🔄 Alternativas Valoradas
 1. Instanciar directamente `new GestorRolesServiceImpl()` dentro del servicio de pacientes.
-
 2. Utilizar variables estáticas o patrones Singleton globales para acceder a la gestión de roles.
 
 ### 🚀 Motivo y Consecuencias
 - **Motivo:** Refuerza el principio de inversión de dependencias (ADR-002) y facilita el aislamiento de componentes exigido en mantenibilidad (CU-29).
-
-- **Consecuencias:** Permite emplear *stubs* ligeros en JUnit 5 (`GestorPacientesServiceImplTest`) para alcanzar una cobertura $\ge 70\%$ sin depender de la configuración real de usuarios ni tokens SSO.
+- **Consecuencias:** Permite emplear *stubs* ligeros en JUnit 5 (`GestorPacientesServiceImplTest`) para alcanzar una cobertura $\ge 75\%$ sin depender de la configuración real de usuarios ni tokens SSO.
 
 ---
 
@@ -383,7 +369,7 @@ Inyectar por constructor las interfaces `ICatalogoPruebasService` e `IGestionCit
 
 ### 🚀 Motivo y Consecuencias
 - **Motivo:** Mantiene el desacoplamiento entre dominios exigido por CU-29 (ADR-002), permite probar el servicio de forma aislada con stubs/implementaciones en memoria (ADR-012) y garantiza consistencia clínica entre seguimientos y citas.
-- **Consecuencias:** La programación de un seguimiento valida previamente que la prueba exista y esté activa en el catálogo (CU-24) y requiere disponibilidad horaria para cada fecha calculada.
+- **Consecuencias:** La programación de un seguimiento valida previamente que la prueba exista y esté activa en catálogo (CU-24) y requiere disponibilidad horaria para cada fecha calculada.
 
 ---
 
@@ -391,8 +377,8 @@ Inyectar por constructor las interfaces `ICatalogoPruebasService` e `IGestionCit
 
 - **Fecha:** 26/11/2026
 - **Iteración:** It7
-- **Origen / Trazabilidad:** CU-11 · CU-16 · ADR-002 · ADR-012
-- **Estado:** Propuesto
+- **Origen / Trazabilidad:** PR #98 · CU-11 · CU-16 · ADR-002 · ADR-012
+- **Estado:** Aprobado
 
 ### 🎯 Contexto y Problema
 Los informes de la It7 necesitan datos que hoy solo existen dentro de otros módulos: las citas y agendas de un periodo (CU-16, Generar informes operativos) y los seguimientos prescritos por un médico (CU-11, Consultar estadísticas de solicitudes). Los contratos `IGestionCitasService`, `IGestorAgendasService` e `IPrescripcionSeguimientoService` no exponen esas consultas, y añadir métodos abstractos rompería la compilación de todos los stubs que ya usan los tests de sus responsables.
@@ -415,8 +401,8 @@ Añadir a esos contratos tres consultas de solo lectura como métodos `default` 
 
 - **Fecha:** 26/11/2026
 - **Iteración:** It7
-- **Origen / Trazabilidad:** CU-11 · CU-16 · CU-21 · ADR-017
-- **Estado:** Propuesto
+- **Origen / Trazabilidad:** PR #98 · PR #99 · CU-11 · CU-16 · CU-21 · ADR-017
+- **Estado:** Aprobado
 
 ### 🎯 Contexto y Problema
 Los informes de analítica calculan medias, porcentajes y tiempos de espera a partir de datos incompletos (solicitudes sin cita, agendas sin tramos, periodos vacíos). Sin un criterio común cada servicio podría dividir entre cero, mezclar unidades o devolver valores distintos para la misma situación, y los tests no tendrían un resultado esperado claro.
@@ -438,21 +424,117 @@ Los informes de analítica calculan medias, porcentajes y tiempos de espera a pa
 - **Motivo:** Da resultados deterministas y comparables entre informes y permite fijar en los tests valores exactos con un reloj controlado.
 - **Consecuencias:** Un informe puede mostrar ceros cuando faltan datos, por lo que debe leerse junto a sus contadores (`totalTramos`, `revisionesVencidas`, etc.). Cualquier cambio de criterio exige actualizar este ADR y los tests asociados.
 
+---
+
+## 📌 ADR-019: Controladores desacoplados por perfil en `cliente` y salto a `1.0.0-SNAPSHOT`
+
+- **Fecha:** 30/11/2026
+- **Iteración:** ItN
+- **Origen / Trazabilidad:** PR #109 · Módulo `cliente` · ADR-002 · ADR-012
+- **Estado:** Aprobado
+
+### 🎯 Contexto y Problema
+Al iniciar la iteración de transición hacia la versión candidata (`1.0.0-SNAPSHOT`), el módulo `cliente` necesitaba una capa de controladores que orquestara los flujos funcionales de cada perfil de usuario sin acoplar la vista a las implementaciones concretas del módulo `servidor`.
+
+### 💡 Decisión Tomada
+Actualizar las versiones de los POM (`pom.xml`, `contratos`, `servidor` y `cliente`) a `1.0.0-SNAPSHOT` y estructurar el cliente en cuatro controladores separados por rol (`PortalPacienteServiciosControlador`, `MedicoClinicoControlador`, `AdmisionCitasControlador` y `AdminSistemaControlador`) acompañados de sus respectivas suites de pruebas unitarias.
+
+### 🔄 Alternativas Valoradas
+1. Invocar los servicios del servidor directamente desde las vistas de JavaFX sin capa intermedia de controladores.
+2. Concentrar toda la lógica de presentación en un único controlador monolítico para los cuatro roles.
+
+### 🚀 Motivo y Consecuencias
+- **Motivo:** Respeta el patrón MVC y el principio de responsabilidad única (SRP), aislando cada perfil operativo y facilitando la verificación mediante mocks/stubs.
+- **Consecuencias:** Permite probar los flujos de cliente de forma desacoplada y sirve de base directa para conectar la interfaz de escritorio JavaFX 21 (ADR-023).
 
 ---
 
-#### 📌 ADR-023: Interfaz gráfica de escritorio en JavaFX 21 para el módulo cliente
-* **Fecha:** 30/11/2026
-* **Iteración:** ItN
-* **Origen / Trazabilidad:** Issue #<num_issue> · Módulo `cliente`
-* **Estado:** Aprobado
-##### 🎯 Contexto y Problema
-El módulo `cliente` requiere una interfaz gráfica ejecutable que permita operar los flujos de Paciente, Médico, Admisión y Administrador sobre los controladores desacoplados, sin acoplar `cliente` con `servidor` (CU-29) y sin romper la ejecución *headless* de pruebas en GitHub Actions.
-##### 💡 Decisión Tomada
+## 📌 ADR-020: Monitorización de componentes y recuperación ante fallos en memoria (CU-26)
+
+- **Fecha:** 30/11/2026
+- **Iteración:** ItN
+- **Origen / Trazabilidad:** Issue #111 · PR #112 · CU-26 · Plan de Calidad
+- **Estado:** Aprobado
+
+### 🎯 Contexto y Problema
+El requisito no funcional CU-26 (Fiabilidad, peso 25% en ISO 25010) exige comprobar que el sistema detecta degradaciones o fallos en sus componentes críticos y dispone de mecanismos controlados de recuperación sin perder disponibilidad operativa.
+
+### 💡 Decisión Tomada
+Definir el contrato `IGestorFiabilidadService` y el DTO `EstadoComponenteDTO` en `contratos`, implementar la gestión de estados, simulación de caídas y recuperación en `GestorFiabilidadServiceImpl` (`servidor`) y exponer dichas operaciones mediante `FiabilidadSistemaControlador` (`cliente`).
+
+### 🔄 Alternativas Valoradas
+1. Gestionar los errores únicamente mediante captura genérica de excepciones en consola sin registro de estado por componente.
+2. Delegar la recuperación exclusivamente en el reinicio manual completo de la aplicación.
+
+### 🚀 Motivo y Consecuencias
+- **Motivo:** Permite auditar y verificar de forma determinista el comportamiento ante fallos y la recuperación de servicios en las pruebas automatizadas (`GestorFiabilidadServiceImplTest` y `FiabilidadSistemaControladorTest`).
+- **Consecuencias:** Mantiene el desacoplamiento por interfaces (ADR-002) e integra la supervisión de salud del sistema en la interfaz de administración.
+
+---
+
+## 📌 ADR-021: Validación de interoperabilidad mediante simuladores externos (CU-27)
+
+- **Fecha:** 30/11/2026
+- **Iteración:** ItN
+- **Origen / Trazabilidad:** Issue #113 · PR #114 · CU-27 · Plan de Calidad
+- **Estado:** Aprobado
+
+### 🎯 Contexto y Problema
+El sistema SESCAM debe garantizar interoperabilidad con estándares y sistemas clínicos externos (DICOM, HL7, HCE/RIS-PACS) según CU-27 (Compatibilidad, peso 20% en ISO 25010), sin depender de infraestructura hospitalaria real durante el desarrollo y la integración continua.
+
+### 💡 Decisión Tomada
+Formalizar el contrato `IGestorCompatibilidadService` y `ResultadoCompatibilidadDTO` en `contratos`, implementar la verificación contra simuladores clínicos en `GestorCompatibilidadServiceImpl` (`servidor`) y conectar su flujo a través de `CompatibilidadSimuladoresControlador` (`cliente`).
+
+### 🔄 Alternativas Valoradas
+1. Realizar llamadas reales a servidores PACS/HL7 externos durante la ejecución de `mvn test`.
+2. Omitir la validación de formatos clínicos hasta un entorno de preproducción manual.
+
+### 🚀 Motivo y Consecuencias
+- **Motivo:** Asegura pruebas deterministas, rápidas y reproducibles en cada build sin dependencias externas en ejecución.
+- **Consecuencias:** Facilita validar la compatibilidad de mensajes e imágenes médicas desde la suite de pruebas y el panel de administración.
+
+---
+
+## 📌 ADR-022: Verificación de portabilidad multiplataforma y matriz de CI en GitHub Actions (CU-28)
+
+- **Fecha:** 30/11/2026
+- **Iteración:** ItN
+- **Origen / Trazabilidad:** Issue #116 · PR #117 · CU-28 · Plan de Calidad
+- **Estado:** Aprobado
+
+### 🎯 Contexto y Problema
+El caso de uso de calidad CU-28 (Portabilidad, peso 10% en ISO 25010) requiere asegurar que la compilación, las pruebas y la ejecución del sistema funcionan sin incidencias entre distintos sistemas operativos (Windows, Linux y macOS).
+
+### 💡 Decisión Tomada
+Definir el enumerado `Plataforma`, el DTO `ResultadoPortabilidadDTO` y el contrato `IGestorPortabilidadService` en `contratos`, implementar la verificación de entorno en `GestorPortabilidadServiceImpl` (`servidor`) y `PortabilidadControlador` (`cliente`), y ampliar `.github/workflows/maven.yml` para validar la ejecución multiplataforma en CI.
+
+### 🔄 Alternativas Valoradas
+1. Ejecutar el pipeline de CI únicamente en `ubuntu-latest` asumiendo compatibilidad implícita en Windows y macOS.
+2. Documentar la portabilidad de forma meramente teórica sin comprobaciones automatizadas en código ni en CI.
+
+### 🚀 Motivo y Consecuencias
+- **Motivo:** Detecta de forma temprana problemas de codificación de caracteres, separadores de rutas o dependencias nativas entre sistemas operativos.
+- **Consecuencias:** Cada Pull Request valida automáticamente la portabilidad del proyecto en GitHub Actions.
+
+---
+
+## 📌 ADR-023: Interfaz gráfica de escritorio en JavaFX 21 para el módulo cliente
+
+- **Fecha:** 30/11/2026
+- **Iteración:** ItN
+- **Origen / Trazabilidad:** PR #115 · Módulo `cliente` · ADR-019
+- **Estado:** Aprobado
+
+### 🎯 Contexto y Problema
+El módulo `cliente` requiere una interfaz gráfica ejecutable que permita operar los flujos de Paciente, Médico, Admisión y Administrador sobre los controladores desacoplados, sin acoplar `cliente` con `servidor` (CU-29) ni romper la ejecución *headless* de pruebas en GitHub Actions.
+
+### 💡 Decisión Tomada
 Adoptar **JavaFX 21** (`org.openjfx:javafx-controls` y `javafx-maven-plugin`) en `cliente/pom.xml` con punto de entrada `es.uclm.esi.iso2.cliente.ui.SescamJavaFxApp`, excluyendo el paquete visual `**/ui/**` de la métrica de cobertura de JaCoCo para centrar la verificación automática en los controladores.
-##### 🔄 Alternativas Valoradas
+
+### 🔄 Alternativas Valoradas
 1. Interfaz exclusivamente por consola (`Scanner`).
 2. Java Swing (`javax.swing`).
-##### 🚀 Motivo y Consecuencias
-* **Motivo:** Proporciona una interfaz de escritorio moderna con pestañas por perfil conectada directamente a los contratos e interfaces del sistema.
-* **Consecuencias:** Añade la dependencia de OpenJFX 21 al módulo `cliente` y permite arrancar la aplicación con `mvn -pl cliente javafx:run`.
+
+### 🚀 Motivo y Consecuencias
+- **Motivo:** Proporciona una interfaz de escritorio moderna con pestañas por perfil conectada directamente a los contratos e interfaces del sistema.
+- **Consecuencias:** Añade la dependencia de OpenJFX 21 al módulo `cliente` y permite arrancar la aplicación con `mvn -pl cliente javafx:run`.
