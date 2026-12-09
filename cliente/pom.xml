@@ -1,26 +1,66 @@
-<project>
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+
     <parent>
         <groupId>es.uclm.esi.ISO2-3C1.02</groupId>
         <artifactId>radiodiagnostico</artifactId>
-        <version>0.7.0-SNAPSHOT</version>
+        <version>1.0.0</version>
     </parent>
+
     <artifactId>cliente</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <javafx.version>21.0.2</javafx.version>
+    </properties>
 
     <dependencies>
-        <!-- Módulo contratos (interfaces y DTOs) -->
+        <!-- Desacoplamiento estricto: cliente SOLO depende de contratos (CU-29 / ADR-002) -->
         <dependency>
             <groupId>es.uclm.esi.ISO2-3C1.02</groupId>
             <artifactId>contratos</artifactId>
-            <version>0.7.0-SNAPSHOT</version>
+            <version>${project.version}</version>
         </dependency>
 
-        <!-- Pruebas unitarias -->
+        <!-- JavaFX 21 para la interfaz gráfica de escritorio -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!-- JUnit 5 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>es.uclm.esi.iso2.cliente.ui.SescamJavaFxApp</mainClass>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>**/ui/**</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
